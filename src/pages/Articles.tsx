@@ -1,97 +1,40 @@
-import {useEffect, useState} from "react";
-import ReactMarkdown from "react-markdown";
-import { useNavigate } from "react-router-dom";
-import remarkGfm from "remark-gfm";
+import { Link } from "react-router-dom";
 
-type Article = {
-  id:string; 
-  title: string;
-  description: string;
-  markdown: string;
-}
+import LoadError from "../components/articles/LoadError";
+import PageHeader from "../components/PageHeader";
+import { listArticles } from "../lib/articles";
+import { formatDate } from "../lib/dates";
+import { useLoad } from "../lib/useLoad";
+import { usePageTitle } from "../lib/usePageTitle";
 
 function Articles() {
-  const API_URL = import.meta.env.VITE_CORS_URL;
-  const [articles, setArticles] = useState<Article[]>([]);
-  const navigate = useNavigate();
-
-  const handleDeleteArticle = async (id: string) => {
-    try {
-      const res = await fetch(`${API_URL}/article/${id}`, {
-        method: "DELETE"
-      });
-
-      if(!res.ok){
-        const err = await res.json();
-        alert(err.error || "gagal menghapus artikel");
-        return ;
-      }
-
-      alert("artikel berhasil dihapus");
-      await fetchArticles();
-    }
-    catch (err) {
-      console.error(err);
-      alert("problem in deleting articles");
-    }
-  }
-  
-  const fetchArticles = async () => {
-    try {
-      const res = await fetch(`${API_URL}/all`);
-      const data = await res.json();
-
-      setArticles(
-        data.map((a: any) => ({
-          ...a,
-          id: a._id.$oid
-        }))
-      );
-    }
-    catch(err) {
-      console.error(err);
-    }
-  }
-
-  useEffect( () => {
-    fetchArticles();
-  }, []);
+  usePageTitle("Artikel");
+  const { state, reload } = useLoad(listArticles);
 
   return (
     <>
-      <div className="">
-        {articles.length === 0 && (<p>no articles found</p>)}
+      <PageHeader title="Artikel" japanese="読み物">
+        <p>Catatan dan materi yang ditulis anggota Rinikkai.</p>
+      </PageHeader>
 
-        {articles.map((a) => (
-          <div className="bg-slate-100 mb-4 rounded-xl p-[0.4rem]">
-            <h1 className="text-xl font-bold">
-              {a.title} (id: {a.id})
-            </h1>
-            <h2 className="text-slate-800">
-              {a.description}
-            </h2>
-
-            <div className="prose mb-[0.5rem]"> 
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {a.markdown}
-              </ReactMarkdown>
-            </div>
-
-            {/* button  */}
-            <div className="space-x-[0.4rem]">
-              <button type="button" className="bg-amber-300 rounded-lg hover:cursor-pointer hover:bg-amber-400 p-[0.4rem] transition" onClick={() => navigate(`/edit_article/${a.id}`)}>Edit</button>
-              <button type="button" className="bg-emerald-200 rounded-lg hover:cursor-pointer hover:bg-emerald-300 p-[0.4rem] transition" onClick={() => navigate(`/show_article/${a.id}`)}>Details</button>
-              <button type="button" className="bg-red-700 rounded-lg hover:cursor-pointer hover:bg-red-800 text-white p-[0.4rem] transition" onClick={() => handleDeleteArticle(a.id)}>Delete</button>
-
-
-            </div>
-
-
-          </div>
-        ))}
-
+      <div className="wrap py-12 sm:py-16">
+        {state.status === "loading" && <p className="text-muted">Memuat artikel…</p>}
+        {state.status === "error" && <LoadError message="Artikel belum bisa dimuat" onRetry={reload} />}
+        {state.status === "ready" && state.data.length === 0 && <p className="text-muted">Belum ada artikel.</p>}
+        {state.status === "ready" && state.data.length > 0 && (
+          <ul className="max-w-3xl border-t border-line">
+            {state.data.map((article) => (
+              <li key={article.id} className="border-b border-line">
+                <Link to={`/show_article/${article.id}`} className="group block py-7">
+                  <h2 className="break-words text-2xl group-hover:underline">{article.title}</h2>
+                  {article.createdAt && <p className="mt-1 text-muted">{formatDate(article.createdAt.toISOString().slice(0, 10))}</p>}
+                  <p className="mt-2 break-words">{article.description}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
     </>
   );
 }

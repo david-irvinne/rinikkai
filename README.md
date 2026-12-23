@@ -1,70 +1,39 @@
-# React + TypeScript + Vite
+# Rinikkai
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Situs Rinikkai (理学部日本語勉強会), komunitas belajar bahasa Jepang FMIPA UGM. Dibuat dengan React, TypeScript, Vite, dan Tailwind CSS 4.
 
-Currently, two official plugins are available:
+## Menjalankan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install
+npm run dev      # server pengembangan
+npm test         # tes jadwal JLPT (butuh Node 22.18 ke atas)
+npm run lint
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Artikel diambil dari backend. Isi alamatnya di `.env`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 ```
-# rinikkai-frontend
+VITE_CORS_URL=http://alamat-backend
+```
+
+## Mengubah isi situs
+
+| Yang diubah | Berkas |
+| --- | --- |
+| Kegiatan | `src/data/events.ts`, yang terbaru di paling atas |
+| Anggota | `src/data/members.ts` |
+| FAQ | `src/data/faqs.ts` |
+| Link Instagram, formulir, dan menu | `src/data/site.ts` |
+| Info level JLPT | `src/data/jlptLevels.ts` |
+
+Foto disimpan di `src/assets/img`. Sebaiknya WebP dengan lebar maksimum 1200 px.
+
+## Jadwal JLPT
+
+Hitung mundur tidak memakai tanggal yang ditulis manual. `src/lib/jlpt.ts` menghitung hari Minggu pertama bulan Juli dan Desember, lalu berganti ke sesi berikutnya pukul 00.00 WIB setelah hari tes.
+
+## Mengelola artikel
+
+Halaman `/manage_articles` dipakai untuk menulis, mengubah, dan menghapus artikel. Halaman ini tidak ditautkan dari menu, tetapi **belum dilindungi login**. Pembatasan aksesnya harus dibuat di backend.

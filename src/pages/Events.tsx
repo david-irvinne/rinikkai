@@ -1,130 +1,66 @@
-import Button from "../components/home/Button";
-import JLPT2025 from "../assets/img/jlpt2025_1.jpeg";
-import JLPT2024 from "../assets/img/jlpt2024.jpeg";
-import MabarKaruta from "../assets/img/karuta.png";
-import Shokujikai from "../assets/img/shokujikai1.jpeg";
+import { Link } from "react-router-dom";
 
-import { useNavigate } from "react-router-dom";
+import EventMedia from "../components/EventMedia";
+import JoinBand from "../components/JoinBand";
+import PageHeader from "../components/PageHeader";
+import { events } from "../data/events";
+import { site } from "../data/site";
+import { formatDate } from "../lib/dates";
+import { usePageTitle } from "../lib/usePageTitle";
+import { useUpcomingJlpt } from "../lib/useUpcomingJlpt";
+
+const years = [...new Set(events.map((event) => event.date.slice(0, 4)))];
 
 const Events = () => {
-  const navigate = useNavigate();
-  const handleBackHome = () =>{
-    navigate('/');
-  }
+  usePageTitle("Kegiatan");
+  const [next] = useUpcomingJlpt();
 
-  const handleEventClick = (slug: string) =>{
-    navigate(`/showArticle/${slug}`);
-  }
   return (
     <>
-      <div className="h-[64rem] rounded-[12px]">
-        <div className="py-[1rem] flex justify-between ">
-          <Button
-            title="Home"
-            color="text-white bg-blue-500"
-            shape="w-[10rem] hover:cursor-pointer"
-            text="text-center"
-            onClick={handleBackHome}
-          />
-        </div>
+      <PageHeader title="Kegiatan" japanese="会食と勉強">
+        <p>
+          Kaishoku, belajar bareng, dan JLPT bersama. Pengumuman kegiatan baru ada di Instagram{" "}
+          <a href={site.instagram} target="_blank" rel="noreferrer" className="text-link">{site.instagramHandle}</a>.
+        </p>
+      </PageHeader>
 
-        <div className="h-[80%] mb-[1rem]">
-          <div className=" grid grid-cols-2  gap-x-[1rem] h-full ">
-            <div className="grid grid-rows-[1fr_2fr_2fr]  h-full ">
+      <div className="wrap py-12 sm:py-16">
+        <Link to="/jlpt" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 rounded-2xl bg-blue-deep px-6 py-5 text-white hover:bg-ink">
+          <span>
+            <span className="block font-serif text-xl font-bold">JLPT berikutnya</span>
+            <span className="text-white/85">{formatDate(next.iso, true)}</span>
+          </span>
+          <span className="text-lg font-medium">{next.daysLeft === 0 ? "Hari ini" : `${next.daysLeft} hari lagi`}</span>
+        </Link>
 
-              <div className="rounded-[12px] text-6xl border-1 mb-[1rem] flex items-center">
-                <p className="ml-[3rem]">Events</p>
-              </div>
-
-              <div className="relative bg-red-100 rounded-[12px] mb-[0.5rem] overflow-hidden group">
-                <img
-                  src={MabarKaruta}
-                  className="absolute  w-full h-full object-cover"
-                  alt="Mabar Karuta"
-                />
-                <div
-                  className="absolute bottom-0 text-white ml-[1rem] mb-[1rem]
-                  transition-transform duration-300
-                  group-hover:-translate-y-[1rem]"
-                >
-                  <p className="font-bold text-lg">Mabar Karuta</p>
-                  <p>Kantin Bio-Geo FMIPA UGM</p>
-                </div>
-              </div>
-
-              <div className="relative bg-red-100 rounded-[12px] mt-[0.5rem] overflow-hidden group">
-                <img
-                  src={Shokujikai}
-                  className="absolute  w-full h-full object-cover "
-                  alt="Mabar Karuta"
-                />
-
-                <div
-                  className="absolute bottom-0 text-white ml-[1rem] mb-[1rem]
-                transition-transform duration-300
-                group-hover:-translate-y-[1rem]"
-                >
-                  <p className="font-bold text-lg">Shokujikai I</p>
-                  <p>Kantin Bio-Geo FMIPA UGM</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-rows-[3fr_2fr] gap-y-[1rem] h-full ">
-              <div className="overflow-hidden rounded-[12px] relative group cursor-pointer"
-                  onClick={() => handleEventClick("jlpt-juli-2025")}
-              >
-                <img
-                  src={JLPT2025}
-                  className="absolute h-full w-full object-cover "
-                />
-                <div
-                  className="absolute bottom-0 text-white ml-[1rem] mb-[1rem]
-                transition-transform duration-300
-                group-hover:-translate-y-[1rem]"
-                >
-                  <p className="font-bold text-lg">JLPT Juli 2025</p>
-                  <p>SMTP Yogyakarta</p>
-                </div>
-              </div>
-              <div className="overflow-hidden rounded-[12px] relative group cursor-pointer"
-                onClick={() => handleEventClick("jlpt-desember-2024")}
-              >
-                <img
-                  src={JLPT2024}
-                  className="absolute h-full w-full object-cover "
-                />
-                <div
-                  className="absolute bottom-0 text-white ml-[1rem] mb-[1rem]
-                transition-transform duration-300
-                group-hover:-translate-y-[1rem]"
-                >
-                  <p className="font-bold text-lg">JLPT Desember 2024</p>
-                  <p>Lokasi nya apa cik, lupa</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-x-[0.4rem]">
-          <Button
-            title="See All Articles"
-            color="text-white bg-blue-500"
-            shape="w-[10rem] hover:cursor-pointer"
-            text="text-center"
-            onClick={() => navigate("/articles")}
-          />
-          <Button
-            title="Create Article"
-            color="text-white bg-blue-500"
-            shape="w-[10rem] hover:cursor-pointer"
-            text="text-center"
-            onClick={() => navigate("/create_article")}
-          />
-        </div>
-
+        {years.map((year) => (
+          <section key={year} className="mt-14 grid gap-x-10 gap-y-6 lg:grid-cols-[8rem_1fr]">
+            <h2 className="text-4xl text-blue lg:sticky lg:top-24 lg:self-start">{year}</h2>
+            <ol className="grid gap-12">
+              {events.filter((event) => event.date.startsWith(year)).map((event) => (
+                <li key={event.slug} id={event.slug} className="grid gap-5 sm:grid-cols-[minmax(0,22rem)_1fr] sm:gap-8">
+                  <EventMedia event={event} className="aspect-[4/3]" />
+                  <div className="self-center">
+                    <h3 className="text-2xl">{event.title}</h3>
+                    <p className="mt-2 font-medium">
+                      <time dateTime={event.date}>{formatDate(event.date, true)}</time>
+                      {event.time && <>, {event.time}</>}
+                      {event.place && <span className="block font-normal text-muted">{event.place}</span>}
+                    </p>
+                    <p className="mt-3 max-w-prose text-muted">{event.description}</p>
+                    {event.instagram && (
+                      <a href={event.instagram} target="_blank" rel="noreferrer" className="text-link mt-3 inline-block" aria-label={`Lihat ${event.title} di Instagram`}>
+                        Lihat di Instagram
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
+      <JoinBand />
     </>
   );
 };
