@@ -1,66 +1,41 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useCallback } from "react";
+import { Link, useParams } from "react-router-dom";
 
-type Article = {
-  title: string;
-  description: string;
-  markdown: string;
-  created_at: string;
-  updated_at: string;
-};
-
-function mongoDateToISOString(d: string): string {
-  return new Date(Number(d)).toISOString();
-}
+import LoadError from "../components/articles/LoadError";
+import Markdown from "../components/articles/Markdown";
+import { getArticle } from "../lib/articles";
+import { formatDate } from "../lib/dates";
+import { useLoad } from "../lib/useLoad";
+import { usePageTitle } from "../lib/usePageTitle";
 
 export default function ShowArticle() {
-  const [article, setArticle] = useState<Article | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const {id} = useParams<{id: string}>();
-  const navigate = useNavigate();
-  
-  useEffect(() => {
-    fetch(`${import.meta.env.VITE_CORS_URL}/article/${id}`)
-      .then(res => res.json())
-      .then((data: any) => {
-        setArticle({
-          title: data.title, 
-          description: data.description,
-          markdown: data.markdown,
-          created_at: mongoDateToISOString(data.created_at.$date.$numberLong),
-          updated_at: mongoDateToISOString(data.updated_at.$date.$numberLong)
-        });
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      })
-  }, []);
-
-  if(article){
-    console.log(article);
-  }
-  
-  if (loading) return <p>Memuat artikel...</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!article) return <p>Tidak ada artikel ditemukan.</p>;
+  const { id = "" } = useParams<{ id: string }>();
+  const { state, reload } = useLoad(useCallback(() => getArticle(id), [id]));
+  const article = state.status === "ready" ? state.data : null;
+  usePageTitle(article?.title ?? "Artikel");
 
   return (
-    <div className="mx-auto p-4">
-      <h1 className=" text-3xl font-bold mb-4">{article.title}</h1>
-      <p className="mb-2">{article.description}</p>
-      <p className="">Created At: {article.created_at}</p>
-      <p className="mb-2"> Updated At: {article.updated_at}</p>
-      <div className="prose mb-[0.5rem]"> 
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-          {article.markdown}
-        </ReactMarkdown>
+    <article className="wrap max-w-3xl py-12 sm:py-16">
+      <Link to="/articles" className="text-link">Semua artikel</Link>
+      <div className="mt-8">
+        {state.status === "loading" && <p className="text-muted">Memuat artikel…</p>}
+        {state.status === "error" && <LoadError message="Artikel ini belum bisa dimuat" onRetry={reload} />}
+        {article && (
+          <>
+            <h1 className="break-words text-4xl sm:text-5xl">{article.title}</h1>
+            <p className="mt-4 break-words text-lg text-muted">{article.description}</p>
+            {article.createdAt && (
+              <p className="mt-4 border-b border-line pb-6 text-muted">
+                Ditulis {formatDate(article.createdAt.toISOString().slice(0, 10))}
+                {article.updatedAt && article.updatedAt.toDateString() !== article.createdAt.toDateString() && (
+                  <>, diperbarui {formatDate(article.updatedAt.toISOString().slice(0, 10))}</>
+                )}
+              </p>
+            )}
+            <div className="mt-8"><Markdown>{article.markdown}</Markdown></div>
+          </>
+        )}
       </div>
-      <button type="button" className="bg-red-700 rounded-lg hover:cursor-pointer hover:bg-red-800 text-white p-[0.4rem] transition" onClick={() => navigate(`/articles`)}>Back</button>
-    </div>
+    </article>
   );
 }
